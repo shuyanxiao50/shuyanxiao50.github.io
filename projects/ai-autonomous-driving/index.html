@@ -1,0 +1,80 @@
+<!DOCTYPE html><html lang="zh-CN" class="h-full antialiased"><head>
+<meta charSet="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1"/>
+<link rel="stylesheet" href="/_next/static/chunks/3qld0kcye_x4a.css"/>
+<title>AI 智驾 · 双目视觉三维建图与自主导航 · 肖淑妍</title>
+<meta name="description" content="用两只约 300 元的双目摄像头替代激光雷达：小车跑完一段真实道路，输出 5 cm 米制三维地图，并在 Gazebo 中用 Nav2 完成定位、规划与自主导航。"/>
+<link rel="icon" href="/favicon.ico" sizes="48x48" type="image/x-icon"/>
+</head>
+<body class="flex min-h-full flex-col">
+<header class="sticky top-0 z-20 border-b border-[var(--line)] bg-[color-mix(in_srgb,var(--paper)_88%,transparent)] backdrop-blur-md"><div class="mx-auto flex h-16 max-w-6xl items-center justify-between px-5"><a class="group flex items-baseline gap-3" href="/"><span class="font-serif text-lg tracking-wide">肖淑妍</span><span class="hidden text-[11px] uppercase tracking-[0.18em] text-[var(--muted)] sm:inline">Portfolio</span></a><nav class="flex items-center gap-1 text-sm"><a class="rounded-full px-3 py-1.5 text-[var(--ink)]/80 transition hover:bg-[var(--ink)]/5 hover:text-[var(--ink)]" href="/">首页</a><a class="rounded-full px-3 py-1.5 text-[var(--ink)]/80 transition hover:bg-[var(--ink)]/5 hover:text-[var(--ink)]" href="/projects/">项目</a><a class="rounded-full px-3 py-1.5 text-[var(--ink)]/80 transition hover:bg-[var(--ink)]/5 hover:text-[var(--ink)]" href="/about/">简历</a><a href="mailto:xiaoshuyanxiaoxiao@outlook.com" class="ml-2 hidden rounded-full bg-[var(--ink)] px-3.5 py-1.5 text-sm text-[var(--paper)] sm:inline">联系</a></nav></div></header>
+
+<main class="flex-1"><article class="mx-auto max-w-6xl px-5 py-16">
+<a class="text-sm text-[var(--muted)] hover:text-[var(--accent)]" href="/projects/">← 全部项目</a>
+<p class="mt-8 text-[12px] uppercase tracking-[0.22em] text-[var(--accent)]">2026 · 挑战杯作品 · 实验室阶段</p>
+<h1 class="mt-3 font-serif text-4xl tracking-tight sm:text-5xl">AI 智驾 —— 双目视觉三维建图与自主导航</h1>
+<p class="mt-5 max-w-2xl text-lg leading-8 text-[var(--ink)]/80">用两只约 300 元的摄像头替代激光雷达：小车跑完一段真实道路，输出 5 cm 米制三维地图；再在 Gazebo 中用 Nav2 完成定位、规划与自主导航。</p>
+<div class="mt-6 flex flex-wrap items-center gap-3" aria-label="项目入口">
+<a href="/projects/ai-autonomous-driving/report.pdf" target="_blank" rel="noreferrer" class="inline-flex min-h-12 max-w-full items-center gap-2 rounded-full bg-[var(--ink)] px-5 py-3 text-sm font-medium text-[var(--paper)] transition hover:opacity-85 sm:text-base"><span>查看作品正文（PDF）</span><span aria-hidden="true">↗</span></a>
+<a href="#gallery" class="inline-flex min-h-12 items-center rounded-full border border-[var(--line)] px-5 py-3 text-sm hover:border-[var(--accent)] hover:text-[var(--accent)]">查看案例图片 ↓</a>
+</div>
+<p class="mt-5 max-w-2xl text-sm leading-7 text-[var(--muted)]">数据来自 2026 年 11 月的完整运行：3,745 对同步双目图像、14 个处理阶段逐对核验。项目处于实验室阶段，建图为离线批处理，尚不具备实时能力，地图为视觉里程计相对坐标系。</p>
+<p class="mt-6 flex flex-wrap gap-2 text-sm text-[var(--muted)]">
+<span class="rounded-full border border-[var(--line)] px-3 py-1">ROS 2 Jazzy</span>
+<span class="rounded-full border border-[var(--line)] px-3 py-1">双目视觉</span>
+<span class="rounded-full border border-[var(--line)] px-3 py-1">SGBM 视差</span>
+<span class="rounded-full border border-[var(--line)] px-3 py-1">OctoMap 5 cm</span>
+<span class="rounded-full border border-[var(--line)] px-3 py-1">Gazebo</span>
+<span class="rounded-full border border-[var(--line)] px-3 py-1">Nav2 自主导航</span>
+<span class="rounded-full border border-[var(--line)] px-3 py-1">three.js</span>
+</p>
+<section class="mt-14 grid gap-10 border-t border-[var(--line)] pt-10 md:grid-cols-2">
+<div><h2 class="font-serif text-2xl">要解决的问题</h2><p class="mt-3 leading-7 text-[var(--ink)]/75">激光雷达精度高，但 16 线产品单价 3,000–6,000 元，一门课 20 套设备光传感器就要 6–12 万元；单目相机便宜，却尺度不可观，说不清“三米还是五米”。教学平台又普遍只给“能跑”，数据、脚本、日志不完整，出了问题只能整体重跑。</p></div>
+<div><h2 class="font-serif text-2xl">我做了什么</h2><p class="mt-3 leading-7 text-[var(--ink)]/75">作为项目负责人，我定技术路线与验收口径，搭起“采集—推流—校正—视差—点云—里程计—OctoMap—网页”八级流水线，写逐对计数与断点续跑，把 5 cm 地图做成浏览器可直接打开的服务；同时组织三人分工、撰写申报书与作品正文，并在 Gazebo 中用 Nav2 跑通定位—规划—控制闭环。</p></div>
+</section>
+<section class="mt-14 rounded-2xl border border-[var(--line)] bg-white/70 p-6">
+<h2 class="font-serif text-2xl">项目成果</h2>
+<ul class="mt-3 list-disc space-y-2 pl-5 leading-7 text-[var(--ink)]/75">
+<li>3,745 对同步双目图像，14 个处理阶段唯一源对均为 3,745，覆盖率 100%，TF 超时 0；第 3,291 对超时后断点续跑，不跳帧。</li>
+<li>5 cm 分辨率 OctoMap：769,777 个占用叶节点、占用体积 109.91 m³、包围盒 38.4×42.0×12.0 m、轨迹 57.68 m，地图文件 1.80 MB。</li>
+<li>浏览器查看器把 5 cm 网格展开为 879,306 个格心做实例化渲染，可旋转、平移、缩放，并提供链路状态面板。</li>
+<li>Gazebo + Nav2：Arundel 园区完成速度控制，TurtleBot3 场景完成 AMCL 定位、NavFn 全局规划与 DWB 局部避障。</li>
+<li>产出挑战杯申报书、16 页作品正文与 16 页路演 PPT，附实验记录、逐阶段统计与地图文件，可整体复现。</li>
+</ul></section>
+<section class="mt-14"><h2 class="font-serif text-2xl">功能展示</h2><ol class="mt-6 grid gap-4 md:grid-cols-3">
+<li class="rounded-2xl border border-[var(--line)] bg-white/70 p-5"><span class="font-mono text-xs text-[var(--muted)]">01</span><h3 class="mt-2 text-lg">双目采集与同步</h3><p class="mt-2 text-sm leading-6 text-[var(--ink)]/70">AR0144 双目相机，640×480、16 Hz、基线 119.7 mm；按曝光时刻配对，左右时间差小于 0.5 ms 的帧占 99.8%。</p></li>
+<li class="rounded-2xl border border-[var(--line)] bg-white/70 p-5"><span class="font-mono text-xs text-[var(--muted)]">02</span><h3 class="mt-2 text-lg">立体校正与视差</h3><p class="mt-2 text-sm leading-6 text-[var(--ink)]/70">按 K/D/R/P 四级参数矫正后极线对齐，SGBM 窗口 5×5 计算视差，另用右目独立复核，允许误差 1 px。</p></li>
+<li class="rounded-2xl border border-[var(--line)] bg-white/70 p-5"><span class="font-mono text-xs text-[var(--muted)]">03</span><h3 class="mt-2 text-lg">5 cm 占据建图</h3><p class="mt-2 text-sm leading-6 text-[var(--ink)]/70">octomap_server 逐帧累积，感知距离限幅 12 m、5 cm 空间去重，输出 769,777 个占用叶节点。</p></li>
+<li class="rounded-2xl border border-[var(--line)] bg-white/70 p-5"><span class="font-mono text-xs text-[var(--muted)]">04</span><h3 class="mt-2 text-lg">浏览器交互查看</h3><p class="mt-2 text-sm leading-6 text-[var(--ink)]/70">three.js 实例化渲染 879,306 个 5 cm 格心，左侧面板同步显示体素数、同步对数与链路四段状态。</p></li>
+<li class="rounded-2xl border border-[var(--line)] bg-white/70 p-5"><span class="font-mono text-xs text-[var(--muted)]">05</span><h3 class="mt-2 text-lg">Gazebo 仿真与 Nav2</h3><p class="mt-2 text-sm leading-6 text-[var(--ink)]/70">在 Arundel 园区控制小车前进、转向与停车；在 TurtleBot3 场景用 Nav2 完成定位、规划与自主导航。</p></li>
+<li class="rounded-2xl border border-[var(--line)] bg-white/70 p-5"><span class="font-mono text-xs text-[var(--muted)]">06</span><h3 class="mt-2 text-lg">逐对可核验的校验</h3><p class="mt-2 text-sm leading-6 text-[var(--ink)]/70">14 个处理阶段逐对计数、CRC 校验与入图确认；超时即断点续跑，任何一帧都能追溯到它的处理阶段。</p></li>
+</ol></section>
+<section class="mt-14" aria-labelledby="workflow-heading"><h2 id="workflow-heading" class="font-serif text-2xl">从数据到地图，再到导航</h2><ol class="mt-6 grid gap-6 md:grid-cols-3">
+<li class="border-t-2 border-[var(--accent)] pt-4"><p class="font-mono text-xs text-[var(--accent)]">STEP 01</p><h3 class="mt-2 text-lg">采集与标定</h3><p class="mt-2 text-sm leading-7 text-[var(--ink)]/75">对录像包做完整性、时间同步与标定体检，辨清曝光时刻与记录时刻两套时间戳，再按 K/D/R/P 四级矫正，确认左右同名点落在同一行。</p></li>
+<li class="border-t-2 border-[var(--accent)] pt-4"><p class="font-mono text-xs text-[var(--accent)]">STEP 02</p><h3 class="mt-2 text-lg">离线建图与核验</h3><p class="mt-2 text-sm leading-7 text-[var(--ink)]/75">视差 → 点云 → 视觉里程计 → OctoMap，逐对确认后导出 .bt 地图与网页查看器；用 14 阶段计数核对没有一帧“悄悄消失”。</p></li>
+<li class="border-t-2 border-[var(--accent)] pt-4"><p class="font-mono text-xs text-[var(--accent)]">STEP 03</p><h3 class="mt-2 text-lg">仿真与导航闭环</h3><p class="mt-2 text-sm leading-7 text-[var(--ink)]/75">Gazebo 起园区与 TurtleBot3，Nav2 起 AMCL 定位与规划控制，/cmd_vel 经 ros_gz_bridge 下发给仿真车，形成感知—规划—控制闭环。</p></li>
+</ol></section>
+<section id="gallery" class="mt-14 scroll-mt-24"><h2 class="font-serif text-2xl">图片与界面</h2><div class="mt-6 space-y-6">
+<figure class="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
+<a href="/projects/ai-autonomous-driving/map.jpg" target="_blank" rel="noreferrer" aria-label="查看5 cm 分辨率 OctoMap 三维渲染原图" class="block"><img alt="5 cm 分辨率 OctoMap 三维渲染" loading="lazy" decoding="async" class="h-auto w-full" src="/projects/ai-autonomous-driving/map.jpg"/></a>
+<figcaption class="border-t border-[var(--line)] px-4 py-4 text-sm leading-6 text-[var(--muted)]"><h3 class="font-medium text-[var(--ink)]">5 cm 分辨率 OctoMap 三维渲染</h3><p class="mt-1">青绿为低处地面，土黄为高处结构；769,777 个占用叶节点、109.91 m³ 占用体积。</p><a href="/projects/ai-autonomous-driving/map.jpg" target="_blank" rel="noreferrer" class="mt-2 inline-block text-[var(--accent)] underline underline-offset-4">查看原图 ↗</a></figcaption></figure>
+<figure class="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
+<a href="/projects/ai-autonomous-driving/viewer.jpg" target="_blank" rel="noreferrer" aria-label="查看浏览器查看器原图" class="block"><img alt="浏览器查看器" loading="lazy" decoding="async" class="h-auto w-full" src="/projects/ai-autonomous-driving/viewer.jpg"/></a>
+<figcaption class="border-t border-[var(--line)] px-4 py-4 text-sm leading-6 text-[var(--muted)]"><h3 class="font-medium text-[var(--ink)]">浏览器查看器</h3><p class="mt-1">无需安装 ROS 或专业软件，打开即可旋转、平移、缩放，并查看同步对数与链路状态。</p><a href="/projects/ai-autonomous-driving/viewer.jpg" target="_blank" rel="noreferrer" class="mt-2 inline-block text-[var(--accent)] underline underline-offset-4">查看原图 ↗</a></figcaption></figure>
+<figure class="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
+<a href="/projects/ai-autonomous-driving/stereo.jpg" target="_blank" rel="noreferrer" aria-label="查看双目原始数据抽样原图" class="block"><img alt="双目原始数据抽样" loading="lazy" decoding="async" class="h-auto w-full" src="/projects/ai-autonomous-driving/stereo.jpg"/></a>
+<figcaption class="border-t border-[var(--line)] px-4 py-4 text-sm leading-6 text-[var(--muted)]"><h3 class="font-medium text-[var(--ink)]">双目原始数据抽样</h3><p class="mt-1">左目与右目在 0 s、10 s、20 s 的图像对，用于检查同步与矫正是否生效。</p><a href="/projects/ai-autonomous-driving/stereo.jpg" target="_blank" rel="noreferrer" class="mt-2 inline-block text-[var(--accent)] underline underline-offset-4">查看原图 ↗</a></figcaption></figure>
+<figure class="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
+<a href="/projects/ai-autonomous-driving/pipeline.png" target="_blank" rel="noreferrer" aria-label="查看八级处理流水线原图" class="block"><img alt="八级处理流水线" loading="lazy" decoding="async" class="h-auto w-full" src="/projects/ai-autonomous-driving/pipeline.png"/></a>
+<figcaption class="border-t border-[var(--line)] px-4 py-4 text-sm leading-6 text-[var(--muted)]"><h3 class="font-medium text-[var(--ink)]">八级处理流水线</h3><p class="mt-1">从双目采集到网页可视化的八个环节，前三步处理图像，第四步起产生几何量。</p><a href="/projects/ai-autonomous-driving/pipeline.png" target="_blank" rel="noreferrer" class="mt-2 inline-block text-[var(--accent)] underline underline-offset-4">查看原图 ↗</a></figcaption></figure>
+<figure class="overflow-hidden rounded-xl border border-[var(--line)] bg-white">
+<a href="/projects/ai-autonomous-driving/nav2.png" target="_blank" rel="noreferrer" aria-label="查看Nav2 导航链路原图" class="block"><img alt="Nav2 导航链路" loading="lazy" decoding="async" class="h-auto w-full" src="/projects/ai-autonomous-driving/nav2.png"/></a>
+<figcaption class="border-t border-[var(--line)] px-4 py-4 text-sm leading-6 text-[var(--muted)]"><h3 class="font-medium text-[var(--ink)]">Nav2 导航链路</h3><p class="mt-1">目标点经行为树调度、全局规划与局部控制，通过 ros_gz_bridge 驱动 Gazebo 小车，位姿与障碍反馈回代价地图。</p><a href="/projects/ai-autonomous-driving/nav2.png" target="_blank" rel="noreferrer" class="mt-2 inline-block text-[var(--accent)] underline underline-offset-4">查看原图 ↗</a></figcaption></figure>
+</div></section>
+<section class="mt-14"><h2 class="font-serif text-2xl">链接</h2><ul class="mt-4 space-y-2">
+<li><a class="text-[var(--accent)] underline underline-offset-4" href="/projects/ai-autonomous-driving/report.pdf" target="_blank" rel="noreferrer">作品正文《基于双目视觉的低成本三维建图小车》（PDF，16 页）</a></li>
+<li><a class="text-[var(--accent)] underline underline-offset-4" href="/projects/">返回全部项目</a></li>
+</ul></section>
+</article></main>
+<footer class="mt-auto border-t border-[var(--line)]"><div class="mx-auto flex max-w-6xl flex-col gap-2 px-5 py-8 text-sm text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between"><p>肖淑妍 · AI 应用开发 · 数据分析 · 项目统筹</p><a href="mailto:xiaoshuyanxiaoxiao@outlook.com" class="hover:text-[var(--accent)]">联系我 →</a></div></footer>
+</body></html>
