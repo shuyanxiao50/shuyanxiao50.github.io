@@ -3,322 +3,55 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>生产变更工作台 · 演示导览｜肖淑妍作品集</title>
-<meta name="description" content="甬联电子生产变更工作台：ECR／ECN 跨部门闭环、部门权限、影响分析与物料齐套、版本追溯、本机 Ollama 模型、钉钉通知与变更联动排产的脱敏演示导览。">
-<style>
-:root{
-  --paper:#f4eee4;--ink:#1d1915;--muted:#74685c;--line:#e0d5c6;--accent:#c45c26;
-  --card:#fffaf3;--soft:#efe6d8;--blue:#2f5f8a;--green:#2f6b4f;
-}
-*{box-sizing:border-box}
-html{scroll-behavior:smooth}
-body{
-  margin:0;background:radial-gradient(900px 420px at 8% -10%,#ffe8c8 0%,transparent 55%),var(--paper);
-  color:var(--ink);font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
-  line-height:1.75;-webkit-font-smoothing:antialiased;
-}
-::selection{background:#f0cdb4}
-a{color:inherit}
-.wrap{max-width:1180px;margin:0 auto;padding:0 26px}
-.serif{font-family:"Songti SC","STSong","NSimSun","SimSun",serif}
-
-/* top bar */
-.top{position:sticky;top:0;z-index:40;backdrop-filter:blur(12px);background:rgba(244,238,228,.86);border-bottom:1px solid var(--line)}
-.top .wrap{display:flex;align-items:center;gap:18px;height:60px}
-.brand{font-weight:700;letter-spacing:.02em}
-.brand small{display:block;font-weight:400;color:var(--muted);font-size:11px;letter-spacing:.22em}
-.top nav{margin-left:auto;display:flex;gap:18px;font-size:13.5px;color:var(--muted)}
-.top nav a{text-decoration:none;border-bottom:1px solid transparent;padding-bottom:2px}
-.top nav a:hover{color:var(--accent);border-color:var(--accent)}
-
-/* hero */
-.hero{padding:66px 0 30px}
-.kicker{display:inline-flex;align-items:center;gap:9px;font-size:11.5px;letter-spacing:.2em;color:var(--accent);font-weight:700}
-.kicker::before{content:"";width:26px;height:1px;background:var(--accent);display:inline-block}
-h1{font-family:"Songti SC","STSong","NSimSun",serif;font-weight:700;font-size:clamp(34px,4.6vw,58px);line-height:1.16;margin:16px 0 14px;letter-spacing:-.01em}
-.lede{max-width:820px;font-size:17px;color:#3c332c;margin:0 0 22px}
-.chips{display:flex;flex-wrap:wrap;gap:9px;margin:0 0 26px}
-.chip{font-size:12.5px;padding:5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:#4a3f36}
-.chip.lead{border-color:#e4b591;background:#fbeee1;color:#9c4a18;font-weight:600}
-.facts{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:1px;background:var(--line);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:6px 0 8px}
-.fact{background:var(--card);padding:18px 16px}
-.fact b{display:block;font-size:26px;line-height:1.2;font-family:"Songti SC",serif}
-.fact span{font-size:12px;color:var(--muted)}
-
-/* sections */
-section.block{padding:44px 0}
-h2{font-family:"Songti SC","STSong","NSimSun",serif;font-size:clamp(24px,2.6vw,32px);margin:0 0 8px;letter-spacing:-.01em}
-.sub{color:var(--muted);margin:0 0 26px;font-size:14.5px;max-width:820px}
-.note{background:#fff7ea;border:1px solid #ead6b6;border-left:3px solid var(--accent);border-radius:10px;padding:14px 18px;font-size:13.5px;color:#5d4a35}
-.note b{color:#8f4416}
-
-/* flow ribbon */
-.flow{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
-.step{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px}
-.step i{display:block;font-style:normal;font-size:11px;color:var(--accent);letter-spacing:.16em;margin-bottom:6px}
-.step strong{display:block;font-size:14.5px;margin-bottom:4px}
-.step p{margin:0;font-size:12.5px;color:var(--muted);line-height:1.6}
-
-/* tour */
-.tour{display:grid;grid-template-columns:280px minmax(0,1fr);gap:26px;align-items:start}
-.tour-list{position:sticky;top:78px;display:flex;flex-direction:column;gap:4px;max-height:calc(100vh - 110px);overflow:auto;padding-right:4px}
-.tour-item{display:flex;gap:10px;align-items:flex-start;text-align:left;background:none;border:1px solid transparent;border-radius:9px;padding:9px 11px;cursor:pointer;font:inherit;color:#4c4137;font-size:13.5px;line-height:1.45}
-.tour-item:hover{background:#f7efe3}
-.tour-item[aria-selected="true"]{background:var(--card);border-color:#e6cfb2;box-shadow:0 4px 16px rgba(120,80,40,.07)}
-.tour-item em{font-style:normal;color:#b08a68;font-size:11px;min-width:20px;font-variant-numeric:tabular-nums}
-.stage{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 18px 50px rgba(90,60,30,.08)}
-.frame{position:relative;border:1px solid #e7dccb;border-radius:10px;overflow:hidden;background:#f7f2e9;cursor:zoom-in}
-.frame img{display:block;width:100%;height:auto}
-.frame .zoom{position:absolute;right:10px;bottom:10px;background:rgba(29,25,21,.72);color:#fff;font-size:11px;padding:4px 9px;border-radius:999px}
-.stage-head{display:flex;align-items:baseline;gap:12px;margin:14px 2px 6px}
-.stage-head h3{margin:0;font-size:17px}
-.stage-head span{font-size:12px;color:var(--muted)}
-.stage p.caption{margin:6px 2px 10px;font-size:14px;color:#43382f}
-.look{display:flex;flex-wrap:wrap;gap:8px;margin:0 2px;padding:0;list-style:none}
-.look li{font-size:12.5px;color:#5c4c3e;background:#f7efe3;border:1px solid #ecdfcc;border-radius:999px;padding:4px 11px}
-
-/* architecture */
-.arch{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px}
-.arch img{width:100%;height:auto;display:block;border-radius:8px}
-.arch figcaption{font-size:12.5px;color:var(--muted);margin-top:10px}
-
-/* cards */
-.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 22px}
-.card h3{margin:0 0 8px;font-size:16px}
-.card p{margin:0;font-size:13.8px;color:#4b4037}
-.card ul{margin:10px 0 0;padding-left:18px;font-size:13px;color:#564a3f}
-.card li{margin:4px 0}
-
-/* safety */
-.safety{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
-.safe{background:#fbf6ee;border:1px solid var(--line);border-radius:12px;padding:16px 18px}
-.safe b{display:block;font-size:13.5px;color:#2f6b4f;margin-bottom:5px}
-.safe p{margin:0;font-size:12.8px;color:#5a4d42}
-
-/* cta + footer */
-.cta{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-top:8px}
-.btn{display:inline-flex;align-items:center;gap:8px;border-radius:999px;padding:11px 20px;font-size:14px;text-decoration:none;border:1px solid var(--line);background:var(--card)}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff}
-.btn:hover{transform:translateY(-1px)}
-footer{border-top:1px solid var(--line);margin-top:26px;padding:26px 0 46px;color:var(--muted);font-size:12.5px}
-footer p{margin:6px 0}
-
-/* lightbox */
-.lb{position:fixed;inset:0;background:rgba(20,16,12,.9);display:none;align-items:center;justify-content:center;z-index:90;padding:24px}
-.lb.open{display:flex}
-.lb img{max-width:96vw;max-height:88vh;border-radius:8px;box-shadow:0 30px 80px rgba(0,0,0,.5)}
-.lb button{position:absolute;top:18px;right:22px;background:none;border:1px solid #fff6;color:#fff;border-radius:999px;width:38px;height:38px;font-size:18px;cursor:pointer}
-.lb .cap{position:absolute;bottom:18px;left:0;right:0;text-align:center;color:#f4e8d8;font-size:13px}
-
-@media (max-width:960px){
-  .facts{grid-template-columns:repeat(2,1fr)}
-  .flow{grid-template-columns:repeat(2,1fr)}
-  .tour{grid-template-columns:1fr}
-  .tour-list{position:static;flex-direction:row;overflow:auto;max-height:none;padding:0 0 6px}
-  .tour-item{white-space:nowrap}
-  .tour-item em{display:none}
-  .cards,.safety{grid-template-columns:1fr}
-}
-</style>
+<title>生产变更工作台 · 交互演示｜肖淑妍作品集</title>
+<meta name="description" content="甬联生产变更工作台的交互式演示：ECR/ECN 部门会签、一票否决、影响与齐套、版本追溯、结案复核、钉钉通知、本机 AI。数据为脱敏合成示例，非生产系统。">
+<link rel="stylesheet" href="demo-app.css">
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="brand">甬联 · 生产变更工作台<small>DEMO WALKTHROUGH</small></div>
-    <nav>
-      <a href="/projects/yonglian-ecn/">项目说明</a>
-      <a href="#tour">功能导览</a>
-      <a href="#role">我的职责</a>
-      <a href="/">← 返回作品集</a>
-    </nav>
-  </div>
-</header>
-
-<main>
-  <section class="hero wrap">
-    <span class="kicker">第八期 HELLO 黑客松 · 企业级 AI 协同系统</span>
-    <h1>生产变更工作台</h1>
-    <p class="lede">把企业里“客户提变更 → 八部门会签 → 管理层拍板 → 工程文件核准 → ECN 发布 → 签收执行 → 存量处置 → 实际生效 → 品质验证 → 结案”的纸质流程，做成一条可点击、可留痕、权限分明的闭环系统。本页是脱敏后的演示导览。</p>
-    <div class="chips">
-      <span class="chip lead">项目负责人</span>
-      <span class="chip">业务建模</span><span class="chip">全栈集成</span><span class="chip">部门权限与审计</span>
-      <span class="chip">本机 Ollama 模型</span><span class="chip">钉钉通知链路</span><span class="chip">ERP／WMS 只读适配</span>
-    </div>
-    <div class="facts">
-      <div class="fact"><b>40</b><span>演示变更单</span></div>
-      <div class="fact"><b>8</b><span>业务部门 + 管理层</span></div>
-      <div class="fact"><b>246</b><span>项回归测试</span></div>
-      <div class="fact"><b>10</b><span>类受控文件路由</span></div>
-      <div class="fact"><b>qwen3:4b</b><span>本机 Ollama 推理</span></div>
-    </div>
-    <div class="cta" style="margin-top:18px">
-      <a class="btn primary" href="/apps/yonglian/live.html">在线体验 · 演示环境（临时）→</a>
-      <a class="btn" href="#tour">先看图文导览</a>
-    </div>
-    <div class="note" style="margin-top:18px"><b>关于本页：</b>这里的图全部来自我本机运行的演示库（客户与料号均为脱敏／合成数据，手机号已掩码，内网地址已隐去）。<b>工作台程序、源代码和数据库都没有公开</b>——本页只是展示与讲解；在线实例为脱敏演示库，只在演示时段开放。</div>
-  </section>
-
-  <section class="block wrap">
-    <h2>一条链，九个阶段</h2>
-    <p class="sub">每个阶段都是服务端的真实状态，不是一张流程图：审批、签收、执行、生效、结案互相独立，旧修订与旧意见全部留痕。</p>
-    <div class="flow">
-      <div class="step"><i>01</i><strong>申请与评估</strong><p>销售或部门发起 ECR，八部门按类型会签；任一部门否决即整单退回。</p></div>
-      <div class="step"><i>02</i><strong>上层决策</strong><p>管理层批准、要求改正或退回；退回生成整改待办，修改产生新修订并全体重审。</p></div>
-      <div class="step"><i>03</i><strong>文件核准</strong><p>工程登记受控文件与旧／新版本，管理层核准后才能发布 ECN。</p></div>
-      <div class="step"><i>04</i><strong>发布与执行</strong><p>文件按用途分发到 10 类接收范围；签收≠完成，执行须填落实证据。</p></div>
-      <div class="step"><i>05</i><strong>生效与结案</strong><p>存量五类逐项核实、工单回收、实际生效；品质验证＋管理层复核双人结案，30 天内可申请重开。</p></div>
-    </div>
-  </section>
-
-  <section class="block wrap" id="tour">
-    <h2>功能导览</h2>
-    <p class="sub">点左侧条目切换，点大图可放大。14 张图覆盖主工作台、部门权限、闭环规则、影响与齐套、追溯报表、本机 AI、Agent、钉钉、排产与审计。</p>
-    <div class="tour">
-      <div class="tour-list" role="tablist" id="tourList"></div>
-      <div class="stage">
-        <div class="frame" id="frame"><img id="shot" alt="工作台截图" loading="lazy"><span class="zoom">点击放大</span></div>
-        <div class="stage-head"><h3 id="shotTitle">部门员工登录</h3><span id="shotTag">01 / 14</span></div>
-        <p class="caption" id="shotCaption"></p>
-        <ul class="look" id="shotLook"></ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="block wrap">
-    <h2>技术架构</h2>
-    <p class="sub">共享业务后端 + 部门工作台 + 本机模型服务 + 外部系统适配。权限、流程门禁和人工复核全部落在服务端，模型只给建议。</p>
-    <figure class="arch">
-      <img src="/apps/yonglian/architecture.svg" alt="生产变更工作台架构图：部门工作台、共享业务后端、本机 Ollama 模型、钉钉与企业系统适配">
-      <figcaption>架构示意按已实现模块整理：Python 标准库 HTTP 服务与 SQLite 事务层、部门与会话权限、异步 AI 网关、钉钉发件箱、评估与排产服务。</figcaption>
-    </figure>
-  </section>
-
-  <section class="block wrap" id="role">
-    <h2>我负责什么</h2>
-    <p class="sub">作为项目负责人，我做的不是“把页面拼起来”，而是把企业制度翻译成可执行的数据模型与权限规则，再组织队友把 AI 与消息链路接进同一条流程。</p>
-    <div class="cards">
-      <div class="card">
-        <h3>① 业务建模：把纸质 ECR／ECN 变成状态机</h3>
-        <p>读企业制度、两份真实样单（纸箱、合格证）与部门职责，拆出 11 个流程状态、五类存量、十类文件路由和两类变更场景（生产中变更／返单变更），并明确“审批 ≠ 生效”“签收 ≠ 完成”。</p>
-        <ul><li>返单必须绑定同客户、同料号且经品质核验的历史交付</li><li>一票否决即停止，后续部门不再签核</li><li>未知库存不填 0，缺失数据保留为“未知”</li></ul>
-      </div>
-      <div class="card">
-        <h3>② 系统与权限：服务端才是权限边界</h3>
-        <p>设计账号—部门—任务—修订的数据模型与访问控制：会话、来源校验、跨部门只读、管理员审计、expected_revision 并发校验；页面改样式也拿不到别的部门权限。</p>
-        <ul><li>8 个业务部门 + 管理层 + 管理员，各自待办与只读范围不同</li><li>文件按 10 类用途分发，财务成本不因导入而对全员开放</li><li>全流程留痕：谁、何时、改了什么、通过哪一版</li></ul>
-      </div>
-      <div class="card">
-        <h3>③ AI 与数据安全：模型在本机，数据不出内网</h3>
-        <p>接入队友的 ECN AI（检索增强，不是微调）与结果评估服务，部署在本机 Ollama（qwen3:4b）上；模型只输出建议与证据引用，必须人工确认才能进入意见，不参与审批。</p>
-        <ul><li>评估助手：异步任务、证据与缺失提示、引用到可编辑意见</li><li>影响评估：规则算数字，模型写解释，失败自动降级</li><li>对外报表可脱敏导出，客户／料号／人员白名单化</li></ul>
-      </div>
-      <div class="card">
-        <h3>④ 集成与验收：把链路跑通再上台</h3>
-        <p>打通多账号 + 钉钉多人 @ 提醒的发件箱链路，接入 ERP／WMS 演示导出的只读适配与库存快照，做出追溯报表与变更联动排产页；用 246 项回归和隔离库全链路验收。</p>
-        <ul><li>钉钉：预览 → 确认 → 发送，错误码与重试留痕</li><li>ERP／WMS：只读演示导出，不写回真实系统</li><li>排产：影响传导 → 齐套 → 重排 → 确认／回滚</li></ul>
-      </div>
-    </div>
-  </section>
-
-  <section class="block wrap">
-    <h2>安全与版权</h2>
-    <p class="sub">这是一个真实企业的流程系统，所以“能展示什么”和“不能展示什么”我做了明确切分。</p>
-    <div class="safety">
-      <div class="safe"><b>不外发源代码</b><p>工作台、Agent、AI 服务与数据库均未上传；本页只有脱敏截图与说明，无源码、无接口、无账号。</p></div>
-      <div class="safe"><b>数据脱敏</b><p>客户与料号为脱敏／合成；手机号掩码；内网地址隐去；不含任何企业原始单据文件。</p></div>
-      <div class="safe"><b>权限可验证</b><p>截图来自本机演示库的真实账号视图；管理员只读、部门隔离、一票否决等规则由服务端执行。</p></div>
-      <div class="safe"><b>模型本地化</b><p>大模型在本机 Ollama 运行，业务摘要不出内网；模型失败时明确降级，不伪造结果。</p></div>
-      <div class="safe"><b>边界写清楚</b><p>真实 ERP／MES 写回、生产身份认证、公网部署尚未接入；演示数据不代表企业真实库存与产能。</p></div>
-      <div class="safe"><b>版权声明</b><p>© 2026 肖淑妍／项目组。工作台程序与资料未公开，未经书面许可不得复制、反编译或商用。</p></div>
-    </div>
-    <div class="cta">
-      <a class="btn primary" href="/projects/yonglian-ecn/">看项目说明与架构 →</a>
-      <a class="btn" href="/">返回作品集</a>
-    </div>
-  </section>
-</main>
-
-<footer class="wrap">
-  <p><b>生产变更工作台 · 演示导览</b>　第八期 Hello 黑客松作品，项目负责人：肖淑妍。</p>
-  <p>截图为脱敏演示环境；工作台源代码、数据库与企业资料不在本页公开。© 2026 肖淑妍，保留所有权利。</p>
-</footer>
-
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="放大查看截图">
-  <button id="lbClose" aria-label="关闭">×</button>
-  <img id="lbImg" alt="放大截图">
-  <div class="cap" id="lbCap"></div>
+<div class="demo-banner">
+  <b>交互演示</b> · 数据为脱敏／合成示例，界面按真实工作台还原，<u>不连接真实后端、不含企业真实数据</u>
+  <a href="tour/">图文导览</a><a href="https://shuyanxiao50.github.io/projects/yonglian-ecn/">项目说明</a>
 </div>
 
-<script>
-const TOUR = [
-  {img:"01-login", title:"部门员工登录", tag:"账号 · 身份", caption:"员工与管理员分开入口；登录要填本人钉钉手机号，号码首次登记需管理层核对。", look:["双入口","手机号即身份","会话 12 小时"]},
-  {img:"02-dashboard", title:"销售工作台 · 总览", tag:"指标 · 台账", caption:"在办、我的待办、临期、退回整改四类指标，六个月趋势与流程分布都来自真实记录。", look:["按权限统计","临期排序","点击进入单据"]},
-  {img:"03-assessment", title:"变更详情 · 部门会签", tag:"闭环规则", caption:"每个部门只能办理自己的当前待办；意见、必填事实、办理人和时间逐条留痕。", look:["一票否决即停","九步进度","本部门才可填写"]},
-  {img:"03b-assessment-scroll", title:"企业原表栏目式表单", tag:"流程细节", caption:"按企业 ECR／ECN 原表栏目组织内容，前后变更、存量、文件与执行分区呈现。", look:["YL-RD4-001 字段映射","前后对比","附件与依据"]},
-  {img:"04-impact", title:"影响与排产 · 上下游影响", tag:"BOM 传导", caption:"从变更子件向上追供应商与采购在途，向下经 BOM 反查半成品、成品、工单与客户交付批次。", look:["变更前后版本依据","每张工单受影响","客户批次可追"]},
-  {img:"05-kitting", title:"物料齐套与缺料建议", tag:"齐套校验", caption:"按交期逐工单分配库存、在制与在途；缺口给出替代／挪用／催交建议，并明确不计入齐套。", look:["预留量不自动挪用","缺口来源可查","建议需人工确认"]},
-  {img:"06-report", title:"变更版本追溯与报表", tag:"追溯 · 报表", caption:"按客户、料号与时间查历次变更：客户频次、产品迭代、十二个月趋势与明细钻取，可导出黑白 Excel 和对外脱敏版。", look:["40 单 / 47 修订","12 个月趋势","导出带指纹校验"]},
-  {img:"07-ai", title:"评估助手 · 本机 Ollama", tag:"本地模型", caption:"咨询在本机 qwen3:4b 上完成，返回初步判断、风险、需确认事项与证据引用；引用需人工确认才进入意见。", look:["数据不出内网","证据可展开","模型不参与审批"]},
-  {img:"08-closure", title:"结案与重开", tag:"十项门槛", caption:"执行、存量、问题、生效、归档十项硬检查，品质提交后由独立管理层复核；缺项不可批准，可退回整改。", look:["双人结案","缺项阻断","30 天内可重开"]},
-  {img:"10-dingtalk", title:"钉钉与联系人", tag:"消息链路", caption:"手机号与部门任务绑定，按已确认号码 @ 到人；发送走“预览 → 确认 → 发送”，错误码与次数持久留痕。", look:["手机号掩码","多负责人 @","失败不伪造成功"]},
-  {img:"11-agent", title:"变更 Agent", tag:"独立 Agent", caption:"队友的变更 Agent 同源挂载：按当前账号与部门裁剪可见数据，输出七栏评估与风险、处置建议。", look:["部门视角","只读授权数据","与主工作台同源登录"]},
-  {img:"12-aps", title:"变更联动排产", tag:"计划 · 排产", caption:"五步链路：变更受理 → 影响追溯 → 物料齐套 → 工单重排 → 确认／回滚；甘特图对比调整前后，可锁线重算。", look:["按订单／批次／时间切换","延误与换型成本","版本可回滚"]},
-  {img:"13-admin", title:"管理员审计台", tag:"只读审计", caption:"跨部门只读：按单、部门、账号与关键词追溯意见、版本、处置与验证，不能替任何人审批。", look:["全流程留痕","按单号钻取","管理员只读"]},
-  {img:"09-departments", title:"部门职责与权限", tag:"组织 · 职责", caption:"十个部门的职责、必填事实与权限边界集中展示，SOP 与常见问题同页可查。", look:["10 个部门","职责即字段","窄屏单列"]}
-];
+<section id="login" class="login">
+  <div class="login-left">
+    <div class="brandline">甬联电子 · 生产变更</div>
+    <h1>生产变更<br>智能协同系统</h1>
+    <p>客户需求 · 工程会签 · 现场执行</p>
+    <p class="hint">这是交互演示：选一个身份即可进入，不需要账号密码。真实系统登录需部门账号 + 本人钉钉手机号，首次登记由管理层核对。</p>
+    <div class="roles" id="roles"></div>
+  </div>
+  <div class="login-right">
+    <div class="panel">
+      <h2>演示入口</h2>
+      <p>选择以哪个身份查看工作台。不同身份看到的待办、可办理区域和只读范围不同。</p>
+      <div class="role-cards" id="roleCards"></div>
+      <p class="fine">演示版为前端还原，操作会给出提示但不写入任何数据；不含企业真实客户、库存或人员信息。</p>
+    </div>
+  </div>
+</section>
 
-const listEl = document.getElementById('tourList');
-const shot = document.getElementById('shot');
-const titleEl = document.getElementById('shotTitle');
-const tagEl = document.getElementById('shotTag');
-const capEl = document.getElementById('shotCaption');
-const lookEl = document.getElementById('shotLook');
-let index = 0;
+<div id="app" class="app hidden">
+  <header class="top">
+    <div class="logo">甬联<span>工作台演示</span></div>
+    <div class="crumb" id="crumb">生产变更协同系统 / 总览工作台</div>
+    <div class="top-right">
+      <span class="sync">● 演示模式 · 静态数据</span>
+      <button class="ghost" id="btnGuide">图文导览</button>
+      <span class="who" id="who"></span>
+      <button class="ghost" id="btnLogout">退出</button>
+    </div>
+  </header>
+  <div class="layout">
+    <aside class="side" id="side"></aside>
+    <main id="view" class="view"></main>
+  </div>
+</div>
 
-TOUR.forEach((item, i) => {
-  const b = document.createElement('button');
-  b.className = 'tour-item';
-  b.setAttribute('role', 'tab');
-  b.setAttribute('aria-selected', String(i === 0));
-  b.innerHTML = '<em>' + String(i + 1).padStart(2, '0') + '</em><span>' + item.title + '</span>';
-  b.addEventListener('click', () => select(i));
-  listEl.appendChild(b);
-});
+<div id="modal" class="modal hidden"><div class="modal-card" id="modalCard"></div></div>
+<div id="toast" class="toast"></div>
 
-function select(i) {
-  index = (i + TOUR.length) % TOUR.length;
-  const item = TOUR[index];
-  shot.src = '/apps/yonglian/img/' + item.img + '.jpg';
-  shot.alt = item.title;
-  titleEl.textContent = item.title;
-  tagEl.textContent = String(index + 1).padStart(2, '0') + ' / ' + TOUR.length + ' · ' + item.tag;
-  capEl.textContent = item.caption;
-  lookEl.innerHTML = item.look.map(t => '<li>' + t + '</li>').join('');
-  [...listEl.children].forEach((b, k) => b.setAttribute('aria-selected', String(k === index)));
-}
-
-document.addEventListener('keydown', e => {
-  if (document.getElementById('lb').classList.contains('open')) { if (e.key === 'Escape') closeLb(); return; }
-  if (e.key === 'ArrowDown' || e.key === 'ArrowRight') { e.preventDefault(); select(index + 1); }
-  if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') { e.preventDefault(); select(index - 1); }
-});
-
-const lb = document.getElementById('lb');
-const lbImg = document.getElementById('lbImg');
-const lbCap = document.getElementById('lbCap');
-function openLb() {
-  const item = TOUR[index];
-  lbImg.src = '/apps/yonglian/img/' + item.img + '.jpg';
-  lbCap.textContent = item.title + ' · ' + item.caption;
-  lb.classList.add('open');
-}
-function closeLb() { lb.classList.remove('open'); }
-document.getElementById('frame').addEventListener('click', openLb);
-document.getElementById('lbClose').addEventListener('click', closeLb);
-lb.addEventListener('click', e => { if (e.target === lb) closeLb(); });
-
-select(0);
-</script>
+<script src="demo-data.js"></script>
+<script src="demo-app.js"></script>
 </body>
 </html>
