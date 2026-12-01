@@ -123,7 +123,7 @@
       ['退回整改', returnCount(), '修改后重新会签']
     ];
     var rows = D.changes.slice(0, 6).map(function (c) {
-      return '<tr class="clickable" data-open="' + c.id + '"><td><b>' + esc(c.number) + '</b><br><small>' + esc(c.title) + '</small></td><td>' + esc(c.customer) + '<br><small>' + esc(c.product) + '</small></td><td>' + badge(c.status) + '</td><td>R' + c.revision + '</td><td>' + esc(c.delivery) + '</td></tr>';
+      return '<tr class="clickable" data-open="' + c.id + '"><td><b>' + esc(c.number) + '</b><br><small>' + esc(c.title) + '</small></td><td>' + esc(c.customer) + '<br><small>' + esc(c.product) + '</small></td><td class="nowrap">' + badge(c.status) + '</td><td class="nowrap">R' + c.revision + '</td><td class="nowrap">' + esc(c.delivery) + '</td></tr>';
     }).join('');
     var events = D.assessments.slice(0, 5).map(function (a) {
       return '<div style="padding:9px 0;border-bottom:1px solid var(--line)"><b style="font-size:13px">' + esc(a.department) + ' · ' + esc(a.decision) + '</b><br><small>' + esc(a.person) + ' · ' + esc(a.time) + '</small></div>';
@@ -157,7 +157,7 @@
       var hit = !q || [c.number, c.title, c.customer, c.product].join(' ').toLowerCase().indexOf(q) >= 0;
       return hit && (!st || c.status === st);
     }).map(function (c) {
-      return '<tr class="clickable" data-open="' + c.id + '"><td><b>' + esc(c.number) + '</b><br><small>' + esc(c.title) + '</small></td><td>' + esc(c.customer) + '</td><td>' + esc(c.product) + '</td><td>' + esc(c.kind) + '</td><td>' + badge(c.status) + '</td><td>R' + c.revision + '</td><td>' + esc(c.delivery) + '</td></tr>';
+      return '<tr class="clickable" data-open="' + c.id + '"><td><b>' + esc(c.number) + '</b><br><small>' + esc(c.title) + '</small></td><td>' + esc(c.customer) + '</td><td>' + esc(c.product) + '</td><td>' + esc(c.kind) + '</td><td class="nowrap">' + badge(c.status) + '</td><td class="nowrap">R' + c.revision + '</td><td class="nowrap">' + esc(c.delivery) + '</td></tr>';
     }).join('');
     var statuses = Object.keys(statusCounts());
     return heading('ENGINEERING CHANGE', '变更中心', '申请、评估、决策、执行与归档的完整链路。演示数据仅 8 张示例单。') +
@@ -265,7 +265,7 @@
       '<div class="kpis"><div class="kpi"><span>变更单数</span><b>' + (D.report.changes || 0) + '</b><small>按单号去重</small></div><div class="kpi"><span>ECR 修订数</span><b>' + (D.report.revisions || 0) + '</b><small>含退回后重修订</small></div><div class="kpi"><span>涉及产品</span><b>' + (D.report.products || 0) + '</b><small>按工厂/客户/料号</small></div><div class="kpi"><span>可见文件修订</span><b>29</b><small>遵循附件授权</small></div></div></div>' +
       '<div class="two-col"><div class="card"><h2>客户变更频次</h2><p class="sub">按单号去重</p>' + bars + '</div><div class="card"><h2>月度变更趋势</h2><p class="sub">近 12 个月</p>' + trend(D.report.monthly || []) + '</div></div>' +
       '<div class="card"><h2>历次变更明细</h2><div style="overflow:auto"><table><thead><tr><th>变更单</th><th>客户</th><th>料号</th><th>修订</th><th>状态</th><th>日期</th></tr></thead><tbody>' +
-      (rows.map(function (r) { return '<tr><td><b>' + esc(r.number) + '</b></td><td>' + esc(r.customer) + '</td><td>' + esc(r.product) + '</td><td>R' + r.revision + '</td><td>' + badge(r.status) + '</td><td>' + esc(r.date) + '</td></tr>'; }).join('') || '<tr><td colspan="6" class="empty">当前条件没有记录</td></tr>') +
+      (rows.map(function (r) { return '<tr><td><b>' + esc(r.number) + '</b></td><td>' + esc(r.customer) + '</td><td>' + esc(r.product) + '</td><td class="nowrap">R' + r.revision + '</td><td class="nowrap">' + badge(r.status) + '</td><td class="nowrap">' + esc(r.date) + '</td></tr>'; }).join('') || '<tr><td colspan="6" class="empty">当前条件没有记录</td></tr>') +
       '</tbody></table></div></div>';
   }
 

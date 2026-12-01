@@ -167,3 +167,5 @@ tr.clickable:hover td{background:#f8fbff}
   .kpis,.two-col,.depts,.gates,.detail-meta{grid-template-columns:1fr 1fr}
   .steps{grid-template-columns:repeat(3,1fr);gap:8px}
 }
+
+.nowrap{white-space:nowrap}
