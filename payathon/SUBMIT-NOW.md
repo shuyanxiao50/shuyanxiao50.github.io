@@ -3,7 +3,8 @@
 > 复制下面内容到报名/提交表单。  
 > **公开 Demo**：https://shuyanxiao50.github.io/payathon/  
 > **Vibe Pay 页**：https://shuyanxiao50.github.io/payathon/#vibe  
-> **一键支付**：https://shuyanxiao50.github.io/payathon/#vibe-pay
+> **一键支付**：https://shuyanxiao50.github.io/payathon/#vibe-pay  
+> **66 秒视频**：https://shuyanxiao50.github.io/payathon/demo.mp4
 
 ---
 

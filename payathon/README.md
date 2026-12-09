@@ -4,7 +4,8 @@ Payathon 2026 · Vibe Pay track submission for **NANYANG/EDIT × Vibe Pay**.
 
 **Live demo**: https://shuyanxiao50.github.io/payathon/  
 **Vibe Pay page**: https://shuyanxiao50.github.io/payathon/#vibe  
-**Direct cashier**: https://shuyanxiao50.github.io/payathon/#vibe-pay
+**Direct cashier**: https://shuyanxiao50.github.io/payathon/#vibe-pay  
+**66s demo video**: https://shuyanxiao50.github.io/payathon/demo.mp4
 
 ## Run
 

@@ -5,6 +5,7 @@ const CONFIG = {
  brand: 'NANYANG/EDIT', rates:{SGD:1, MYR:3.09, USD:0.74}, freeAt:120, prep:'1–2 working days', returnDays:14,
  routes:{sg:{name:'Singapore',fee:8,transit:'3–5 working days'}, west:{name:'West Malaysia',fee:12,transit:'4–7 working days'}, east:{name:'East Malaysia',fee:null,transit:'Service awaiting confirmation'}},
  sampleMax:5, sampleTerms:'Sample fees, shipping, bulk minimums and any credit towards a later order require a separate quote.',
+ // Demo mode never calls the network. For live: set mode:'live' and endpoint to your Vibe Pay create-order API.
  vibe:{mode:'demo', merchantId:'demo_nanyang_edit', settleCurrency:'SGD', endpoint:'', methods:['Alipay','Visa / Mastercard','PayNow','GrabPay','FPX',"Touch 'n Go eWallet"]},
  merchant:{identity:null,email:null,whatsapp:null,returnAddress:null,serviceHours:null,origin:'China (proposed; dispatch city to be confirmed)'},
  // Launch integrations: payment settlement, stock, orders, tracking, customer feedback and sample requests require merchant services.
