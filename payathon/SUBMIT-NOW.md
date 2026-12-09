@@ -1,0 +1,83 @@
+# PAYATHON 2026 · Vibe Pay 赛道｜提交填写版
+
+> 复制下面内容到报名/提交表单。  
+> **公开 Demo**：https://shuyanxiao50.github.io/payathon/  
+> **Vibe Pay 页**：https://shuyanxiao50.github.io/payathon/#vibe  
+> **一键支付**：https://shuyanxiao50.github.io/payathon/#vibe-pay
+
+---
+
+## 项目名
+
+**NANYANG/EDIT × Vibe Pay**
+
+## 一句话介绍
+
+一个为广州女装工作室打造的 AI 原生新马独立站：新加坡/马来西亚消费者用 Alipay、PayNow、GrabPay、FPX、Touch 'n Go 等本地方式付款，商家通过一个 Vibe Pay 接口完成收款、退款和 SGD 结算。
+
+## 赛道
+
+**Vibe Pay**
+
+## 项目简介（100–200 字）
+
+NANYANG/EDIT 是一个面向新加坡与马来西亚 22–34 岁女性的现代中式女装独立站，卖马面裙、娘惹 Kebaya、Mandarin Kurung 和现代立领上衣。站点由 AI 生成、人工审稿，包含商品规格变价、三币种切换、购物袋、运费估算、条款页和样品表单。结账接入 Vibe Pay sandbox：一个 cashier 覆盖 6 种本地支付方式，支付成功后生成 payment ID 和 order ID，merchant view 可查看 GMV、AOV、支付成功率并执行退款。它证明“AI 把站做出来”之后，Vibe Pay 能把站变成有收入的生意。
+
+## 解决什么问题
+
+- 新马买家的支付习惯碎片化：新加坡用 PayNow/GrabPay，马来西亚用 FPX/Touch 'n Go，跨境买家可能用 Alipay。
+- 小商家单独接 6 个支付方式，开发和対账成本高。
+- Vibe Pay 把 create order、cashier、payment status、refund、settlement 收成一个接口和一个后台。
+
+## 现场 demo 路径
+
+1. 打开 https://shuyanxiao50.github.io/payathon/#vibe
+2. 点 **Run a S$87 demo payment**
+3. 选 **Alipay / PayNow / FPX**
+4. 点 **Pay SGD 87.00** → 看到 payment ID、order ID、SGD T+1
+5. 点 **Merchant view** → 看到 sandbox ledger → 点 **Refund**
+
+## 技术
+
+- HTML/CSS/Vanilla JS，无框架、无构建、无外部依赖。
+- 单页 hash 路由 + 本地 assets；移动端 390px 无横滚。
+- Vibe Pay adapter：demo 模式不发起网络请求；live 模式预留 `CONFIG.vibe.mode`、`merchantId`、`endpoint`。
+- 订单/支付状态存 localStorage，merchant ledger 可退款。
+- 生产需要：merchant 账号、服务端签名/验签、webhook、订单库、退款 API、对账。
+
+## 商业模型（假设）
+
+- 目标 AOV：S$150
+- 目标贡献毛利：52–60%
+- CAC 上限：S$35
+- 保本 ROAS：≈4.3x
+- Vibe Pay 价值：少一次结账流失 + 少 5 个单独集成 + 一个退款/对账后台
+
+## 团队
+
+- [姓名]：品牌/市场/英文文案
+- [姓名]：前端/支付流程/QA
+- [姓名]：视觉/AI 图片/路演
+
+## 用了哪些 AI 工具
+
+- [Accio Work / Claude / ChatGPT / Cursor]：结构、代码、文案初稿、QA
+- [即梦 / Midjourney]：场景图
+- [其他]
+
+## 诚实说明
+
+- 当前支付是 **sandbox**：不扣款、不收集卡号、不发送真实订单。
+- Merchant ledger 前 3 条是 **sample rows**，已标注 `sandbox sample`；你自己跑的 checkout 会排在最上面。
+- 商品图是 AI styling study，价格/规格是竞赛演示数据。
+
+## 评委可能问的问题
+
+**Q：这是真的支付吗？**  
+A：这是 Vibe Pay sandbox。真实扣款需要 merchant ID 和 create-order endpoint；UI、状态机、ledger、refund 是同一套。
+
+**Q：为什么是做服装，不是做支付工具？**  
+A：支付赛道最好的证明不是再做一个收银台，而是让一个真实的 AI 原生小商家收到第一笔钱。服装站有明确商品、价格、条款和跨境场景，能把 Vibe Pay 的价值讲清楚。
+
+**Q：为什么是新马？**  
+A：新加坡和马来西亚的支付方式高度本地化，正好证明 Vibe Pay 的“一个接口覆盖本地方式”不是抽象概念。

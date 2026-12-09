@@ -82,6 +82,8 @@
 .vp-timeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:18px 0}
 .vp-timeline>div{border-top:3px solid var(--line);padding-top:7px;font-size:.72rem;color:var(--muted);text-align:left}
 .vp-timeline>.done{border-color:var(--hot);color:var(--fg)}
+.vp-code{background:#0b0c0e;border:1px solid var(--line);padding:16px;overflow:auto;font:500 .8rem/1.6 Consolas,'Courier New',monospace;color:#e7d9c8;margin:14px 0}
+.vp-code code,code{font-family:Consolas,'Courier New',monospace;color:#ffd0b7}
 nav a[href="#vibe"]{color:var(--hot)}
 @media(max-width:930px){.vp-grid,.vp-steps{grid-template-columns:1fr}.vp-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){
