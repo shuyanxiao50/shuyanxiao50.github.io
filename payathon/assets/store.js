@@ -90,7 +90,7 @@ function vibe(){
   "market": "SG",
   "methods": ["alipay", "paynow", "grabpay", "card"]
 }
-→ { "id": "VP-...", "checkoutUrl": "...", "status": "created" }</pre><p class="vp-note">Demo mode runs this contract locally. Set <code>CONFIG.vibe.mode = "live"</code> and point <code>endpoint</code> at your Vibe Pay create-order API to hand off to the hosted cashier.</p></div><div class="wrap section"><div class="callout"><div><small>Try it</small><h2>One click, S$87.</h2><p>Runs a sandbox Vibe Pay checkout with the Mamianqun in the bag.</p></div><button class="hot" data-act="demo-order">Run demo payment</button></div></div>`;
+→ { "id": "VP-...", "checkoutUrl": "...", "status": "created" }</pre><p class="vp-note">Demo mode runs this contract locally. Set <code>CONFIG.vibe.mode = "live"</code> and point <code>endpoint</code> at your Vibe Pay create-order API to hand off to the hosted cashier. Server adapter and official sandbox notes: <a href="./server/README.md">server/README.md</a>.</p></div><div class="wrap section"><div class="callout"><div><small>Try it</small><h2>One click, S$87.</h2><p>Runs a sandbox Vibe Pay checkout with the Mamianqun in the bag.</p></div><button class="hot" data-act="demo-order">Run demo payment</button></div></div>`;
 }
 function openVibeCashier(){
  const t=totals();if(!bag.length||t.total===null)return;
