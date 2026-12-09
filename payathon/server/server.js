@@ -39,13 +39,13 @@ function loadEnvFile() {
 }
 loadEnvFile();
 
-function normalizeKey(raw, kind) {
-  if (!raw) return '';
-  let key = String(raw).trim().replace(/^["']|["']$/g, '').replace(/\\n/g, '\n');
-  if (key.includes('BEGIN')) return key;
-  const label = kind === 'private' ? 'PRIVATE KEY' : 'PUBLIC KEY';
+function keyCandidates(raw, kind) {
+  if (!raw) return [];
+  const key = String(raw).trim().replace(/^["']|["']$/g, '').replace(/\\n/g, '\n');
+  if (key.includes('BEGIN')) return [key];
   const body = key.replace(/\s+/g, '').match(/.{1,64}/g) || [];
-  return `-----BEGIN ${label}-----\n${body.join('\n')}\n-----END ${label}-----`;
+  const labels = kind === 'private' ? ['PRIVATE KEY', 'RSA PRIVATE KEY'] : ['PUBLIC KEY', 'RSA PUBLIC KEY'];
+  return labels.map(label => `-----BEGIN ${label}-----\n${body.join('\n')}\n-----END ${label}-----`);
 }
 
 function loadSandboxConfig() {
@@ -74,8 +74,8 @@ const CONFIG = {
   sandbox: Boolean(SANDBOX),
   appId: process.env.ALIPAY_APP_ID || process.env.AIPAY_APP_ID || (SANDBOX && SANDBOX.appId) || '',
   sellerId: process.env.ALIPAY_SELLER_ID || process.env.AIPAY_SELLER_ID || (SANDBOX && SANDBOX.sellerId) || '',
-  privateKey: normalizeKey(process.env.ALIPAY_PRIVATE_KEY || process.env.AIPAY_PRIVATE_PKCS_KEY || process.env.AIPAY_PRIVATE_KEY || (SANDBOX && SANDBOX.privateKey) || '', 'private'),
-  alipayPublicKey: normalizeKey(process.env.ALIPAY_PUBLIC_KEY || process.env.AIPAY_ALIPAY_PUBLIC_KEY || (SANDBOX && SANDBOX.alipayPublicKey) || '', 'public'),
+  privateKeys: keyCandidates(process.env.ALIPAY_PRIVATE_KEY || process.env.AIPAY_PRIVATE_PKCS_KEY || process.env.AIPAY_PRIVATE_KEY || (SANDBOX && SANDBOX.privateKey) || '', 'private'),
+  alipayPublicKeys: keyCandidates(process.env.ALIPAY_PUBLIC_KEY || process.env.AIPAY_ALIPAY_PUBLIC_KEY || (SANDBOX && SANDBOX.alipayPublicKey) || '', 'public'),
   gateway: process.env.ALIPAY_GATEWAY || process.env.AIPAY_GATEWAY || (SANDBOX && SANDBOX.gateway) || 'https://openapi.alipay.com/gateway.do',
   notifyUrl: process.env.ALIPAY_NOTIFY_URL || '',
   returnUrl: process.env.ALIPAY_RETURN_URL || '',
@@ -91,7 +91,7 @@ const CONFIG = {
   }
 };
 
-if (!CONFIG.demo && (!CONFIG.appId || !CONFIG.privateKey || !CONFIG.alipayPublicKey)) {
+if (!CONFIG.demo && (!CONFIG.appId || !CONFIG.privateKeys.length || !CONFIG.alipayPublicKeys.length)) {
   console.warn('[vibe-pay] DEMO_MODE=false but Alipay credentials are incomplete. Falling back to demo.');
   CONFIG.demo = true;
 }
@@ -133,24 +133,35 @@ function canonical(params, dropEmpty) {
 }
 
 function signParams(params) {
-  if (!CONFIG.privateKey) throw new Error('ALIPAY_PRIVATE_KEY is not configured');
+  if (!CONFIG.privateKeys.length) throw new Error('ALIPAY_PRIVATE_KEY is not configured');
   const content = canonical(params, true);
-  return crypto.createSign('RSA-SHA256').update(content, 'utf8').sign(CONFIG.privateKey, 'base64');
+  let lastError;
+  for (const key of CONFIG.privateKeys) {
+    try {
+      return crypto.createSign('RSA-SHA256').update(content, 'utf8').sign(key, 'base64');
+    } catch (err) {
+      lastError = err;
+    }
+  }
+  throw lastError || new Error('Unable to sign with the configured private key');
 }
 
 function verifyParams(params) {
-  if (!CONFIG.alipayPublicKey) return false;
+  if (!CONFIG.alipayPublicKeys.length) return false;
   const copy = { ...params };
   const signature = copy.sign;
   delete copy.sign;
   delete copy.sign_type;
   if (!signature) return false;
   const content = canonical(copy, false);
-  try {
-    return crypto.createVerify('RSA-SHA256').update(content, 'utf8').verify(CONFIG.alipayPublicKey, signature, 'base64');
-  } catch {
-    return false;
+  for (const key of CONFIG.alipayPublicKeys) {
+    try {
+      if (crypto.createVerify('RSA-SHA256').update(content, 'utf8').verify(key, signature, 'base64')) return true;
+    } catch {
+      /* try next key format */
+    }
   }
+  return false;
 }
 
 function alipayParams(method, bizContent, extra = {}) {

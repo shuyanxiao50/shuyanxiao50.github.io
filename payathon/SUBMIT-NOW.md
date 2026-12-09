@@ -84,6 +84,32 @@ NANYANG/EDIT 是一个面向新加坡与马来西亚 22–34 岁女性的现代�
 - Merchant ledger 前 3 条是 **sample rows**，已标注 `sandbox sample`；你自己跑的 checkout 会排在最上面。
 - 商品图是 AI styling study，价格/规格是竞赛演示数据。
 
+## 真实支付宝沙箱怎么跑（有凭据时）
+
+1. 在支付宝 AI 付控制台/活动页领取沙箱配置，得到 `AIPAY_APP_ID`、`AIPAY_PRIVATE_PKCS_KEY`、`AIPAY_ALIPAY_PUBLIC_KEY`，或直接下载 `.alipay-sandbox.json`。
+2. 把 `.alipay-sandbox.json` 放到项目根（`payathon-vibe/.alipay-sandbox.json`），不要提交到 Git。
+3. 启动服务端：
+
+```bash
+cd server
+node server.js
+```
+
+4. 打开 `http://localhost:8787/`，把 `index.html` 里的 `CONFIG.vibe.mode` 改成 `"live"`，`endpoint` 改成 `"/api/vibe-pay/create"`。
+5. 用官方沙箱买家账号在支付宝沙箱收银台付款；服务端会验签 `notify` 并更新订单。`return_url` 只做展示，不作为支付成功依据。
+
+## 提交前检查
+
+- [ ] 报名已生效，赛道选 **Vibe Pay**
+- [ ] 作品链接 200：https://shuyanxiao50.github.io/payathon/
+- [ ] 视频 200：https://shuyanxiao50.github.io/payathon/demo.mp4
+- [ ] 封面 1200×630：https://shuyanxiao50.github.io/payathon/screenshots/00-cover.png
+- [ ] 交付形态选 **网页**
+- [ ] 接入能力选 **AI 应用收款**
+- [ ] 团队 1–5 人，信息真实
+- [ ] 作品说明中明确“公开站是 sandbox；真实支付宝接入代码在 server/”
+- [ ] 在 **12.09 23:59:59** 前点提交，不要卡点
+
 ## 评委可能问的问题
 
 **Q：这是真的支付吗？**  
