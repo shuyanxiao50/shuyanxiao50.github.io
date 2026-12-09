@@ -12,14 +12,19 @@ create an Alipay payment, verify a signed notify, and refund.
 ## What is implemented
 
 - `POST /api/vibe-pay/create` — server-side price calculation, order creation,
-  signed `alipay.trade.page.pay` / `alipay.trade.wap.pay` parameters.
+  signed `alipay.trade.page.pay` parameters (the official AI web app payment
+  interface for both desktop and H5).
 - `POST /api/vibe-pay/notify` — RSA2 signature verification, app/seller/amount
   checks, idempotent paid update.
-- `GET /api/vibe-pay/return` — browser return; redirects to the store.
+- `GET /api/vibe-pay/return` — browser return; verifies the return signature
+  when present and redirects to the store result view.
 - `GET /api/vibe-pay/order/:id` — order status for the front end.
 - `GET /api/vibe-pay/query/:id` — signed `alipay.trade.query`.
 - `POST /api/vibe-pay/refund` — signed `alipay.trade.refund`, idempotent.
-- `GET /api/vibe-pay/config` — `demo` / `live` mode for the UI.
+- `GET /api/vibe-pay/refund-query/:id` — signed
+  `alipay.trade.fastpay.refund.query`.
+- `POST /api/vibe-pay/close` — signed `alipay.trade.close` for unpaid orders.
+- `GET /api/vibe-pay/config` — `demo` / `live`, sandbox flag, currency.
 
 No npm dependencies. Node 18+.
 
@@ -35,12 +40,26 @@ node server.js
 
 `/api/vibe-pay/create` returns `mode: "demo"` and does not call Alipay.
 
+## Official sandbox config
+
+If the Alipay AI Pay sandbox flow has written `.alipay-sandbox.json` at the
+project root (the official `sandbox ensure` output), the server reads it
+automatically:
+
+- `appIds[0].appId`
+- `appIds[0].appPrivatePkcsKey` (or `appPrivateKey`)
+- `alipayPublicKey`
+- `sandboxAccounts.partner.userId`
+- sandbox gateway `https://openapi-sandbox.dl.alipaydev.com/gateway.do`
+
+The file is ignored by Git. Do not copy its keys into `index.html` or logs.
+
 ## Live mode (real Alipay)
 
 1. Create an Alipay Open Platform application, complete the entity verification,
    and sign the product that matches your business (AI web/app payment, or
-   page/wap pay). Do this in the Alipay console; this repo cannot sign a
-   contract for you.
+   `alipay.trade.page.pay`). Do this in the Alipay console; this repo cannot
+   sign a contract for you.
 2. Generate an RSA2 (2048-bit) key pair. Upload the application public key in
    the console; keep the private key on the server.
 3. Copy the Alipay public key from the console.
@@ -101,13 +120,23 @@ curl -s http://localhost:8787/api/vibe-pay/refund \
   -d '{"orderId":"VP-..."}'
 ```
 
-## Why `alipay.trade.page.pay` / `wap.pay`
+## Why `alipay.trade.page.pay`
 
-This is the standard Alipay web/mobile payment product for a storefront. If the
-event gives you a Vibe Pay-specific create-order API, replace only
+The official AI web app payment integration guide names
+`alipay.trade.page.pay` as the single default order interface for desktop, mobile
+web and H5. The product code must be `FAST_INSTANT_TRADE_PAY`. The browser must
+render the returned payment form; the synchronous return page is not proof of
+payment. Only a verified notify or a signed query is.
+
+If the event gives you a Vibe Pay-specific create-order API, replace only
 `alipayParams()` / `handleCreate()` with that endpoint; the order, notify,
 refund, and UI layers stay the same. Do not guess a Vibe Pay endpoint from a
 blog post.
+
+Official references:
+
+- <https://aipay.alipay.com/docs/vibe-pay/ai-web-app-payment-qianyi/ai-web-app-payment-integration-guide.md>
+- <https://aipay.alipay.com/docs/vibe-pay/ai-web-app-payment-qianyi/api-list/alipay-trade-page-pay.md>
 
 ## What still needs a human
 

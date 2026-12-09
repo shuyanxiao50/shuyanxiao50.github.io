@@ -48,14 +48,35 @@ function normalizeKey(raw, kind) {
   return `-----BEGIN ${label}-----\n${body.join('\n')}\n-----END ${label}-----`;
 }
 
+function loadSandboxConfig() {
+  const file = process.env.ALIPAY_SANDBOX_CONFIG || path.join(ROOT, '.alipay-sandbox.json');
+  if (!fs.existsSync(file)) return null;
+  try {
+    const raw = JSON.parse(fs.readFileSync(file, 'utf8'));
+    const app = (raw.appIds && raw.appIds[0]) || {};
+    return {
+      appId: app.appId || '',
+      privateKey: app.appPrivatePkcsKey || app.appPrivateKey || '',
+      alipayPublicKey: raw.alipayPublicKey || '',
+      sellerId: (raw.sandboxAccounts && raw.sandboxAccounts.partner && raw.sandboxAccounts.partner.userId) || '',
+      gateway: 'https://openapi-sandbox.dl.alipaydev.com/gateway.do'
+    };
+  } catch (err) {
+    console.warn('[vibe-pay] .alipay-sandbox.json could not be read:', err.message);
+    return null;
+  }
+}
+const SANDBOX = loadSandboxConfig();
+
 const CONFIG = {
   port: Number(process.env.PORT || 8787),
-  demo: String(process.env.DEMO_MODE || 'true') !== 'false',
-  appId: process.env.ALIPAY_APP_ID || '',
-  sellerId: process.env.ALIPAY_SELLER_ID || '',
-  privateKey: normalizeKey(process.env.ALIPAY_PRIVATE_KEY || '', 'private'),
-  alipayPublicKey: normalizeKey(process.env.ALIPAY_PUBLIC_KEY || '', 'public'),
-  gateway: process.env.ALIPAY_GATEWAY || 'https://openapi.alipay.com/gateway.do',
+  demo: process.env.DEMO_MODE !== undefined ? String(process.env.DEMO_MODE) !== 'false' : !SANDBOX,
+  sandbox: Boolean(SANDBOX),
+  appId: process.env.ALIPAY_APP_ID || process.env.AIPAY_APP_ID || (SANDBOX && SANDBOX.appId) || '',
+  sellerId: process.env.ALIPAY_SELLER_ID || process.env.AIPAY_SELLER_ID || (SANDBOX && SANDBOX.sellerId) || '',
+  privateKey: normalizeKey(process.env.ALIPAY_PRIVATE_KEY || process.env.AIPAY_PRIVATE_PKCS_KEY || process.env.AIPAY_PRIVATE_KEY || (SANDBOX && SANDBOX.privateKey) || '', 'private'),
+  alipayPublicKey: normalizeKey(process.env.ALIPAY_PUBLIC_KEY || process.env.AIPAY_ALIPAY_PUBLIC_KEY || (SANDBOX && SANDBOX.alipayPublicKey) || '', 'public'),
+  gateway: process.env.ALIPAY_GATEWAY || process.env.AIPAY_GATEWAY || (SANDBOX && SANDBOX.gateway) || 'https://openapi.alipay.com/gateway.do',
   notifyUrl: process.env.ALIPAY_NOTIFY_URL || '',
   returnUrl: process.env.ALIPAY_RETURN_URL || '',
   fxSgdCny: Number(process.env.ALIPAY_FX_SGD_CNY || 5.3),
@@ -257,10 +278,11 @@ async function handleCreate(req, res) {
     });
   }
 
-  const method = order.channel === 'page' ? 'alipay.trade.page.pay' : 'alipay.trade.wap.pay';
+  // Official AI web app payment uses alipay.trade.page.pay for both desktop and H5.
+  const method = 'alipay.trade.page.pay';
   const biz = {
     out_trade_no: order.id,
-    product_code: order.channel === 'page' ? 'FAST_INSTANT_TRADE_PAY' : 'QUICK_WAP_WAY',
+    product_code: 'FAST_INSTANT_TRADE_PAY',
     total_amount: priced.cny,
     subject: `NANYANG/EDIT ${order.id}`,
     body: items.map(i => `${i.name} ${i.size} x${i.qty}`).join('; ').slice(0, 120)
@@ -313,7 +335,12 @@ async function handleNotify(req, res) {
 }
 
 async function handleReturn(req, res, url) {
-  const orderId = url.searchParams.get('out_trade_no') || '';
+  const params = Object.fromEntries(url.searchParams);
+  if (!CONFIG.demo && params.sign && !verifyParams(params)) {
+    res.writeHead(400, { 'Content-Type': 'text/html; charset=utf-8' });
+    return res.end('<h1>Payment result</h1><p>Signature could not be verified. Check the order in the merchant view.</p>');
+  }
+  const orderId = params.out_trade_no || '';
   const target = `/?order=${encodeURIComponent(orderId)}#vibe`;
   res.writeHead(302, { Location: target });
   res.end();
@@ -322,6 +349,22 @@ async function handleReturn(req, res, url) {
 async function handleOrder(res, id) {
   const order = orders[id];
   if (!order) return json(res, 404, { error: 'order not found' });
+  // If notify is not configured (or delayed), the server must be able to
+  // confirm the payment with a signed query. The browser redirect is not proof.
+  if (!CONFIG.demo && order.status === 'created') {
+    try {
+      const result = await alipayCall('alipay.trade.query', { out_trade_no: order.id });
+      const payload = result.alipay_trade_query_response || {};
+      if (payload.code === '10000' && ['TRADE_SUCCESS', 'TRADE_FINISHED'].includes(payload.trade_status)) {
+        order.status = 'paid';
+        order.paidAt = new Date().toISOString();
+        order.paymentId = payload.trade_no || '';
+        saveOrders();
+      }
+    } catch (err) {
+      console.warn('[vibe-pay] query fallback failed:', err.message);
+    }
+  }
   return json(res, 200, { order: publicOrder(order) });
 }
 
@@ -353,6 +396,34 @@ async function handleRefund(req, res) {
   order.refundId = payload.refund_fee || '';
   saveOrders();
   return json(res, 200, { ok: true, mode: 'live', order: publicOrder(order) });
+}
+
+async function handleClose(req, res) {
+  const body = await readJson(req);
+  const order = orders[body.orderId];
+  if (!order) return json(res, 404, { error: 'order not found' });
+  if (CONFIG.demo) {
+    order.status = 'closed';
+    saveOrders();
+    return json(res, 200, { ok: true, mode: 'demo', order: publicOrder(order) });
+  }
+  const result = await alipayCall('alipay.trade.close', { out_trade_no: order.id });
+  const payload = result.alipay_trade_close_response || {};
+  if (payload.code !== '10000') return json(res, 502, { error: 'alipay close failed', detail: payload });
+  order.status = 'closed';
+  saveOrders();
+  return json(res, 200, { ok: true, mode: 'live', order: publicOrder(order) });
+}
+
+async function handleRefundQuery(res, id) {
+  const order = orders[id];
+  if (!order) return json(res, 404, { error: 'order not found' });
+  if (CONFIG.demo) return json(res, 200, { mode: 'demo', order: publicOrder(order) });
+  const result = await alipayCall('alipay.trade.fastpay.refund.query', {
+    out_trade_no: order.id,
+    out_request_no: 'RF-' + order.id
+  });
+  return json(res, 200, { mode: 'live', alipay: result.alipay_trade_fastpay_refund_query_response || result });
 }
 
 async function handleQuery(res, id) {
@@ -413,10 +484,12 @@ const server = http.createServer(async (req, res) => {
     if (url.pathname === '/api/vibe-pay/notify' && req.method === 'POST') return await handleNotify(req, res);
     if (url.pathname === '/api/vibe-pay/return' && req.method === 'GET') return await handleReturn(req, res, url);
     if (url.pathname === '/api/vibe-pay/refund' && req.method === 'POST') return await handleRefund(req, res);
+    if (url.pathname === '/api/vibe-pay/close' && req.method === 'POST') return await handleClose(req, res);
     if (url.pathname.startsWith('/api/vibe-pay/order/') && req.method === 'GET') return await handleOrder(res, url.pathname.split('/').pop());
     if (url.pathname.startsWith('/api/vibe-pay/query/') && req.method === 'GET') return await handleQuery(res, url.pathname.split('/').pop());
+    if (url.pathname.startsWith('/api/vibe-pay/refund-query/') && req.method === 'GET') return await handleRefundQuery(res, url.pathname.split('/').pop());
     if (url.pathname === '/api/vibe-pay/config' && req.method === 'GET') {
-      return json(res, 200, { mode: CONFIG.demo ? 'demo' : 'live', currency: 'SGD', settleCurrency: 'CNY', methods: ['Alipay'] });
+      return json(res, 200, { mode: CONFIG.demo ? 'demo' : 'live', sandbox: CONFIG.sandbox, currency: 'SGD', settleCurrency: 'CNY', methods: ['Alipay'] });
     }
     return serveStatic(req, res, url.pathname);
   } catch (err) {

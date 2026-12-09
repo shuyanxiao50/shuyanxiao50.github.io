@@ -40,8 +40,9 @@ SUBMISSION.md          project description and demo script
 ## Alipay / Vibe Pay server
 
 `server/` contains a zero-dependency Node 18+ adapter for real Alipay payments:
-server-side pricing, RSA2 signing, `alipay.trade.page.pay` / `wap.pay`,
-signed `notify`, `trade.query`, and `trade.refund`. See `server/README.md`.
+server-side pricing, RSA2 signing, `alipay.trade.page.pay` (official AI web
+app payment interface for desktop + H5), signed `notify`, `trade.query`,
+`trade.refund`, refund query, and close. See `server/README.md`.
 
 ```bash
 cd server

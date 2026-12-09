@@ -12,6 +12,16 @@
 
 **NANYANG/EDIT × Vibe Pay**
 
+## 表单字段
+
+- **赛道**：Vibe Pay（主赛道）
+- **交付形态**：网页
+- **接入能力**：AI 应用收款（AI 网页应用收款）
+- **作品链接**：https://shuyanxiao50.github.io/payathon/
+- **演示视频**：https://shuyanxiao50.github.io/payathon/demo.mp4
+- **封面图**：https://shuyanxiao50.github.io/payathon/screenshots/00-cover.png
+- **团队规模**：1–5 人（按实际填写）
+
 ## 一句话介绍
 
 一个为广州女装工作室打造的 AI 原生新马独立站：新加坡/马来西亚消费者用 Alipay、PayNow、GrabPay、FPX、Touch 'n Go 等本地方式付款，商家通过一个 Vibe Pay 接口完成收款、退款和 SGD 结算。
@@ -43,7 +53,7 @@ NANYANG/EDIT 是一个面向新加坡与马来西亚 22–34 岁女性的现代�
 - HTML/CSS/Vanilla JS，无框架、无构建、无外部依赖。
 - 单页 hash 路由 + 本地 assets；移动端 390px 无横滚。
 - Vibe Pay adapter：demo 模式不发起网络请求；live 模式接 `server/` 的 `/api/vibe-pay/create`。
-- `server/` 是零依赖 Node 支付宝适配器：RSA2 签名、page/wap pay、notify 验签、query、refund、幂等订单；已用本地 RSA2 密钥测试签名和 signed notify。
+- `server/` 是零依赖 Node 支付宝适配器：RSA2 签名、`alipay.trade.page.pay`（官方 AI 网页应用收款，PC/H5 通用）、notify 验签、query、refund、退款查询、close、幂等订单；已用本地 RSA2 密钥测试签名和 signed notify。
 - 订单/支付状态存 localStorage（demo）或 `server/data/orders.json`（live demo）；merchant ledger 可退款。
 - 生产需要：支付宝开放平台应用、RSA2 密钥、签约产品、公网 HTTPS 域名、`notify_url` / `return_url`、数据库、退款 API、对账。
 
@@ -69,7 +79,7 @@ NANYANG/EDIT 是一个面向新加坡与马来西亚 22–34 岁女性的现代�
 
 ## 诚实说明
 
-- **支付宝接入代码已完成**：`server/` 里是零依赖 Node 适配器，RSA2 签名、page/wap pay、notify 验签、query、refund 都实现并本地测试过。
+- **支付宝接入代码已完成**：`server/` 里是零依赖 Node 适配器，RSA2 签名、`alipay.trade.page.pay`、notify 验签、query、refund、退款查询、close 都实现并本地测试过。
 - **线上公开站是 sandbox**：不扣款、不收集卡号、不发送真实订单。真实扣款需要你的支付宝开放平台 AppID、RSA2 密钥、seller ID 和公网 HTTPS 服务器。
 - Merchant ledger 前 3 条是 **sample rows**，已标注 `sandbox sample`；你自己跑的 checkout 会排在最上面。
 - 商品图是 AI styling study，价格/规格是竞赛演示数据。

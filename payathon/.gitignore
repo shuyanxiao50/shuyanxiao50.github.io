@@ -1,0 +1,6 @@
+# Never commit credentials or generated order data
+server/.env
+server/data/orders.json
+.alipay-sandbox.json
+.alipay-sandbox.*
+node_modules/
