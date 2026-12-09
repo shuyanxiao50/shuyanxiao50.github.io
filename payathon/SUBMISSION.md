@@ -2,6 +2,10 @@
 
 **PAYATHON 2026 · Vibe Pay 赛道 · 参赛项目说明**
 
+**公开 Demo**：https://shuyanxiao50.github.io/payathon/  
+**Vibe Pay 页**：https://shuyanxiao50.github.io/payathon/#vibe  
+**一键支付**：https://shuyanxiao50.github.io/payathon/#vibe-pay
+
 ---
 
 ## 1. 一句话
@@ -133,8 +137,8 @@ Sandbox ledger (localStorage)  ->  Merchant view / refund / settlement
 项目名：NANYANG/EDIT × Vibe Pay
 赛道：Vibe Pay
 一句话：AI 原生新马女装独立站，用 Vibe Pay 让本地消费者一键付款。
-Demo：<填公开 URL>
-代码/压缩包：<填 repo 或 zip>
+Demo：https://shuyanxiao50.github.io/payathon/
+代码/压缩包：https://github.com/shuyanxiao50/shuyanxiao50.github.io/tree/main/payathon
 团队：<姓名 + 分工>
 AI 工具：<Accio Work / Claude / ChatGPT / 即梦 / Midjourney 等>
 ```
