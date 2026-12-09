@@ -42,9 +42,10 @@ NANYANG/EDIT 是一个面向新加坡与马来西亚 22–34 岁女性的现代�
 
 - HTML/CSS/Vanilla JS，无框架、无构建、无外部依赖。
 - 单页 hash 路由 + 本地 assets；移动端 390px 无横滚。
-- Vibe Pay adapter：demo 模式不发起网络请求；live 模式预留 `CONFIG.vibe.mode`、`merchantId`、`endpoint`。
-- 订单/支付状态存 localStorage，merchant ledger 可退款。
-- 生产需要：merchant 账号、服务端签名/验签、webhook、订单库、退款 API、对账。
+- Vibe Pay adapter：demo 模式不发起网络请求；live 模式接 `server/` 的 `/api/vibe-pay/create`。
+- `server/` 是零依赖 Node 支付宝适配器：RSA2 签名、page/wap pay、notify 验签、query、refund、幂等订单；已用本地 RSA2 密钥测试签名和 signed notify。
+- 订单/支付状态存 localStorage（demo）或 `server/data/orders.json`（live demo）；merchant ledger 可退款。
+- 生产需要：支付宝开放平台应用、RSA2 密钥、签约产品、公网 HTTPS 域名、`notify_url` / `return_url`、数据库、退款 API、对账。
 
 ## 商业模型（假设）
 

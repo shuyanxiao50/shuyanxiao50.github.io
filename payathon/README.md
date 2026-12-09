@@ -37,11 +37,29 @@ favicon.svg
 SUBMISSION.md          project description and demo script
 ```
 
+## Alipay / Vibe Pay server
+
+`server/` contains a zero-dependency Node 18+ adapter for real Alipay payments:
+server-side pricing, RSA2 signing, `alipay.trade.page.pay` / `wap.pay`,
+signed `notify`, `trade.query`, and `trade.refund`. See `server/README.md`.
+
+```bash
+cd server
+cp .env.example .env
+node server.js
+# http://localhost:8787
+```
+
+`DEMO_MODE=true` is the default; the static demo never calls it. To go live,
+provide the Alipay app ID, RSA2 keys, seller ID, public HTTPS callback URLs,
+and set `DEMO_MODE=false`. Keys must stay on the server.
+
 ## Scope
 
-- Vibe Pay checkout is a **sandbox**: no money moves, no card data is collected, no order is sent to a merchant.
+- The public static demo is a **sandbox**: no money moves, no card data is collected, no order is sent to a merchant.
 - The three initial ledger rows are sample rows, labelled `sandbox sample`.
-- Live integration requires a Vibe Pay merchant account, a create-order endpoint, webhook verification, and a server-side order store.
+- Real Alipay payments require the `server/` adapter plus merchant credentials and a public HTTPS host.
+- GitHub Pages alone cannot run the server; deploy `server/` to a Node host and point the front end at it.
 
 ## Quick test
 

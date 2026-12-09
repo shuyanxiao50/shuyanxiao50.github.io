@@ -1,0 +1,13 @@
+{
+  "name": "nanyang-edit-vibe-pay-server",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Server-side Alipay/Vibe Pay adapter for the NANYANG/EDIT storefront",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

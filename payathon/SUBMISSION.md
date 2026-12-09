@@ -86,8 +86,9 @@ Sandbox ledger (localStorage)  ->  Merchant view / refund / settlement
 
 - 无框架、无构建步骤、无外部依赖；单页 hash 路由 + 本地 assets。
 - 演示模式不发起网络请求，不收集卡号/银行登录，不移动真实资金。
-- Live mode 预留 `CONFIG.vibe.mode`、`merchantId`、`endpoint`：把 create-order 返回的 `checkoutUrl` 交给收银台，webhook 回写支付状态即可。
-- 生产环境需要：Vibe Pay merchant 账号、服务端签名/验签、webhook、订单库、退款 API、对账。
+- `server/` 里是一个**可运行的支付宝适配器**（Node 18+，零依赖）：RSA2 签名、`alipay.trade.page.pay` / `alipay.trade.wap.pay` 参数、`notify` 验签、`trade.query`、`trade.refund`、幂等订单状态。已用本地 RSA2 密钥测试签名和 signed notify。
+- 前端 live 分支：`CONFIG.vibe.mode = "live"`，`CONFIG.vibe.endpoint = "/api/vibe-pay/create"`；服务端返回签好名的 Alipay 参数，前端自动 POST 到支付宝网关。
+- 生产环境需要：支付宝开放平台应用、RSA2 密钥、签约产品、公网 HTTPS 域名、`notify_url` / `return_url`、数据库、监控与对账。真实密钥不能进浏览器或公开仓库。
 
 ---
 

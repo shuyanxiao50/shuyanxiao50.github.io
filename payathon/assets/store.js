@@ -97,9 +97,31 @@ function openVibeCashier(){
  vpCurrentOrder={id:vpOrderId(),amount:t.total,amountSGD:Math.round(t.total/CONFIG.rates[currency]),currency,method:vpMethod,country:CONFIG.routes[region].name,status:'Created',createdAt:new Date().toLocaleString('en-SG',{hour12:false}),sample:false,items:bag.map(l=>{const p=getP(l.id);return {id:l.id,name:p.name,size:l.size,option:p.options[l.opt][0],qty:l.qty,unit:unitCent(p,l.opt)}})};
  showModal('vibe','Vibe Pay checkout',`<div class="vp-cashier"><div class="vp-cash-top"><span class="vp-mark">V</span><div><b>Vibe Pay</b><small>Alipay AI Pay · sandbox</small></div><span class="vp-chip">Sandbox</span></div><div class="vp-cash-merchant">${CONFIG.brand}<span>${vpCurrentOrder.id}</span></div><div class="vp-cash-amount">${moneyCent(t.total)}</div><p>${bag.reduce((a,b)=>a+b.qty,0)} item(s) · ${CONFIG.routes[region].name}</p><div class="vp-methods" role="radiogroup" aria-label="Payment method">${VIBE.methods.map(m=>`<button class="vp-method ${m===vpMethod?'selected':''}" data-vp-method="${m}" aria-pressed="${m===vpMethod}"><span>${m}</span><small>${m==='Alipay'?'Scan or app':m==='PayNow'||m==='GrabPay'?'Singapore':m==='FPX'||m==="Touch 'n Go eWallet"?'Malaysia':'Global'}</small></button>`).join('')}</div><button class="hot vp-paybtn" data-act="vp-confirm">Pay ${moneyCent(t.total)}</button><p class="vp-note">Demo checkout. No card details, bank login or real money. Live mode opens the Vibe Pay cashier with a merchant ID.</p></div>`)
 }
-function vpConfirm(){
+async function vpConfirm(){
  if(!vpCurrentOrder)return;const b=dialog.querySelector('[data-act="vp-confirm"]');if(b){b.disabled=true;b.textContent='Authorising…'}
+ if(VIBE.mode==='live'&&VIBE.endpoint){
+  try{
+   const res=await fetch(VIBE.endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({items:bag.map(l=>({id:l.id,size:l.size,opt:l.opt,qty:l.qty})),market:region,channel:'wap',customer:null})});
+   const data=await res.json();
+   if(!res.ok)throw new Error(data.error||('HTTP '+res.status));
+   if(data.mode==='live'&&data.gateway&&data.params){vpSubmitAlipay(data);return}
+   if(data.mode!=='demo')throw new Error('unexpected create-order response');
+  }catch(err){
+   if(b){b.disabled=false;b.textContent='Pay '+moneyCent(totals().total)}
+   notify('Live Vibe Pay unavailable: '+err.message);return;
+  }
+ }
  setTimeout(()=>{const o=vpCurrentOrder;o.status='Paid';o.method=vpMethod;o.paymentId='PI-'+Math.random().toString(36).slice(2,10).toUpperCase();o.paidAt=new Date().toLocaleString('en-SG',{hour12:false});const list=vpOrders();list.unshift(o);vpSaveOrders(list);bag=[];persist();showModal('vibe-receipt','Payment successful',`<div class="vp-success"><div class="vp-check">✓</div><h2>Paid ${vpMoney(o)}</h2><p>${o.method} · Vibe Pay sandbox</p><div class="vp-receipt"><div><span>Order</span><b>${o.id}</b></div><div><span>Payment ID</span><b>${o.paymentId}</b></div><div><span>Merchant</span><b>${CONFIG.brand}</b></div><div><span>Market</span><b>${o.country}</b></div><div><span>Settlement</span><b>${VIBE.settleCurrency} · T+1</b></div></div><p class="vp-note">Sandbox payment. No money moved. In live mode, this receipt is issued by Vibe Pay.</p><button class="hot" data-act="vp-view-current">View order</button> <button data-act="vp-merchant">Merchant view</button></div>`)},900)
+}
+function vpSubmitAlipay(data){
+ const form=document.createElement('form');form.method='POST';form.action=data.gateway;form.style.display='none';
+ Object.entries(data.params||{}).forEach(([k,v])=>{const input=document.createElement('input');input.type='hidden';input.name=k;input.value=String(v);form.appendChild(input)});
+ document.body.appendChild(form);form.submit();
+}
+function vpCheckReturn(){
+ const id=new URLSearchParams(location.search).get('order');
+ if(!id||VIBE.mode!=='live')return;
+ fetch('/api/vibe-pay/order/'+encodeURIComponent(id)).then(r=>r.json()).then(d=>{if(!d.order)return;const o=d.order;showModal('vibe-return','Payment status',`<div class="vp-success"><div class="vp-check ${o.status==='refunded'?'refund':''}">${o.status==='paid'?'✓':'…'}</div><h2>${o.status==='paid'?'Payment confirmed':o.status==='refunded'?'Refunded':'Processing'}</h2><p>${o.id} · ${o.method||'Alipay'} · ${o.amount?o.amount.currency+' '+(o.amount.totalSgd/100).toFixed(2):''}</p><p class="vp-note">Status comes from the server, not the browser redirect.</p><button data-act="vp-merchant">Merchant view</button></div>`)}).catch(()=>{});
 }
 function vpOrderView(id){const o=vpOrders().find(x=>x.id===id);if(!o)return;const items=(o.items||[]).map(i=>`<div class="pair"><span>${i.qty} × ${i.name}<br><small>${i.size} · ${i.option}</small></span><strong>${(o.currency||'SGD')} ${(i.unit*i.qty/100).toFixed(2)}</strong></div>`).join('');showModal('vibe-order','Order '+o.id,`<div class="vp-success"><div class="vp-check ${o.status==='Refunded'?'refund':''}">${o.status==='Refunded'?'↺':'✓'}</div><h2>${o.status==='Refunded'?'Refunded':'Paid'} ${vpMoney(o)}</h2><p>${o.method||'Vibe Pay'} · ${o.country||'—'} · ${o.paidAt||o.createdAt||''}</p><div class="vp-timeline"><div class="done">Paid</div><div class="${o.status==='Paid'?'done':''}">Packed</div><div>In transit</div><div>Delivered</div></div>${items||'<p class="vp-note">No line items stored for this sandbox row.</p>'}<div class="vp-receipt"><div><span>Order</span><b>${o.id}</b></div><div><span>Payment ID</span><b>${o.paymentId||'sandbox'}</b></div><div><span>Status</span><b>${o.status}</b></div></div><p class="vp-note">Sandbox record. No money moved.</p><button data-act="vp-merchant">Merchant view</button></div>`)}
 function render(keep=false){const [raw,id]=location.hash.slice(1).split('/'),directPay=raw==='vibe-pay',route=directPay?'vibe':Object.hasOwn(links,raw)?raw:'home';
@@ -157,4 +179,4 @@ document.addEventListener('input',e=>{if(e.target.closest('#sampleform')){e.targ
 document.addEventListener('submit',e=>{if(e.target.id!=='sampleform')return;e.preventDefault();const form=e.target;for(const f of form.querySelectorAll('input[required]:not([type=checkbox])'))if(!f.value.trim()){f.setCustomValidity('Please complete this field.');f.reportValidity();return}
 const entries=new FormData(form);$('#sampleout').innerHTML='<h3>Your sample request is ready to download. It has not been sent.</h3><pre id="summary"></pre><button data-act="download">Download request</button> <button data-act="copy">Copy summary</button>';
 $('#summary').textContent=CONFIG.brand+' · Sample request\n'+Array.from(form.elements).filter(f=>f.name).map(f=>(f.type==='checkbox'?f.labels[0].textContent:f.labels[0].firstChild.textContent).trim()+': '+(f.type==='checkbox'?(f.checked?'Yes':'No'):entries.get(f.name)||'—')).join('\n');$('#sampleout').scrollIntoView({block:'nearest'})});
-window.addEventListener('hashchange',()=>render());render();
+window.addEventListener('hashchange',()=>render());render();vpCheckReturn();
