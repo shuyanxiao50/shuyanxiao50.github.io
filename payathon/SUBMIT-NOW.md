@@ -69,7 +69,8 @@ NANYANG/EDIT 是一个面向新加坡与马来西亚 22–34 岁女性的现代�
 
 ## 诚实说明
 
-- 当前支付是 **sandbox**：不扣款、不收集卡号、不发送真实订单。
+- **支付宝接入代码已完成**：`server/` 里是零依赖 Node 适配器，RSA2 签名、page/wap pay、notify 验签、query、refund 都实现并本地测试过。
+- **线上公开站是 sandbox**：不扣款、不收集卡号、不发送真实订单。真实扣款需要你的支付宝开放平台 AppID、RSA2 密钥、seller ID 和公网 HTTPS 服务器。
 - Merchant ledger 前 3 条是 **sample rows**，已标注 `sandbox sample`；你自己跑的 checkout 会排在最上面。
 - 商品图是 AI styling study，价格/规格是竞赛演示数据。
 

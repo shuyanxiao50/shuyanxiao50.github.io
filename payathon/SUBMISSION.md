@@ -5,7 +5,8 @@
 **公开 Demo**：https://shuyanxiao50.github.io/payathon/  
 **Vibe Pay 页**：https://shuyanxiao50.github.io/payathon/#vibe  
 **一键支付**：https://shuyanxiao50.github.io/payathon/#vibe-pay  
-**66 秒 Demo 视频**：https://shuyanxiao50.github.io/payathon/demo.mp4
+**66 秒 Demo 视频**：https://shuyanxiao50.github.io/payathon/demo.mp4  
+**支付宝服务端接入代码**：https://github.com/shuyanxiao50/shuyanxiao50.github.io/tree/main/payathon/server
 
 ---
 
